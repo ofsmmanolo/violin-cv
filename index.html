@@ -165,7 +165,7 @@ const CURRICULUM=[{"curso": "1.º Elemental", "trimestres": [{"trimestre": "1", 
 const FIELDS=[["objetivos","Objetivos"],["contenidos","Contenidos"],["estudios","Métodos y estudios"],["tecnica","Técnica y escalas"],["repertorio","Repertorio"],["actividades","Actividades"],["temporalizacion","Temporalización"],["evaluacion","Evaluación"],["minimos","Mínimos"]];
 const ITEMS={estudios:"Estudios trabajados",tecnica:"Escalas y técnica",repertorio:"Obra o movimiento preparado",lectura:"Lectura a primera vista",impro:"Improvisación",conjunto:"Práctica de conjunto",audicion:"Audición / análisis",autonomia:"Autonomía de estudio"};
 let db=JSON.parse(localStorage.getItem("violinCVDepartment")||'{"teachers":[],"students":[],"records":{}}');
-let selectedStudent=null, currCourse=0,currTrim=0, cloudSession=null;
+let selectedStudent=null, currCourse=0,currTrim=0;
 const $=id=>document.getElementById(id);
 function persist(){localStorage.setItem("violinCVDepartment",JSON.stringify(db));renderDashboard();if(window.violinCloudReady&&typeof scheduleCloudSync==="function")scheduleCloudSync();}
 function showTab(id){document.querySelectorAll(".view").forEach(x=>x.classList.toggle("hidden",x.id!==id));document.querySelectorAll(".tabs button").forEach(x=>x.classList.toggle("active",x.dataset.tab===id));if(id==="students")renderStudents();if(id==="curriculum")renderCurriculum();if(id==="reports")renderReports();if(id==="library")renderLibrary();if(id==="sync")renderCloudStatus();}
@@ -396,8 +396,7 @@ $("cloudKey").value=cloudCfg.key||"";
 function cloudStatus(msg){$("cloudSyncStatus").textContent=msg;}
 function renderCloudStatus(){
  $("cloudAccountStatus").textContent=cloudSession?.user?.email?("Sesión iniciada: "+cloudSession.user.email):"No has iniciado sesión.";
- if(cloudSession?.user?.email)$("sessionLabel").textContent="Cuenta: "+cloudSession.user.email;
- else $("sessionLabel").textContent="Uso personal · Datos locales";
+
 }
 function saveCloudSession(){localStorage.setItem(CLOUD_SESSION_KEY,JSON.stringify(cloudSession));renderCloudStatus();}
 function saveCloudConfig(){
