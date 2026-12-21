@@ -1,0 +1,23 @@
+VIOLÍN CV · PRÁCTICA · VERSIÓN 6.1
+
+Esta versión corrige la configuración PWA: enlaza manifest.webmanifest y registra sw.js cuando se sirve desde HTTPS o localhost.
+
+INSTALACIÓN:
+1. Sube index.html, manifest.webmanifest y sw.js a la raíz del alojamiento HTTPS.
+2. Abre la URL HTTPS en Safari (iPhone) o Chrome (Android).
+3. En iPhone: Compartir > Añadir a pantalla de inicio.
+4. En Android: menú de Chrome > Instalar aplicación o Añadir a pantalla de inicio.
+
+FUNCIONES:
+- Programación de 10 cursos y 30 trimestres.
+- Alumnado y seguimiento.
+- Biblioteca musical y visor PDF con anotaciones por página/compás.
+- Metrónomo.
+- Afinador cromático.
+- Grabadora local.
+
+MICRÓFONO:
+Afinador y grabadora requieren HTTPS y permiso de micrófono. La grabación se procesa en el navegador y no se envía a servidores.
+
+DATOS:
+Los registros y adjuntos se guardan en el navegador del dispositivo. Exporta copias y conserva los PDF originales. No hay sincronización automática entre dispositivos.

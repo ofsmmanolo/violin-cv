@@ -1,0 +1,364 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#183b5b"><link rel="manifest" href="./manifest.webmanifest"><title>Violín CV · Uso personal</title>
+<style>
+:root{--navy:#183b5b;--blue:#28628b;--pale:#eaf2f8;--bg:#f3f6f9;--ink:#172533;--muted:#607080;--line:#d8e1e8;--green:#24744a;--red:#a33d3d}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+header{background:linear-gradient(120deg,#153650,#28628b);color:white;padding:20px max(16px,calc((100vw - 1200px)/2));display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+h1{font-size:1.55rem;margin:0}header p{margin:3px 0 0;color:#e0ebf3}.userpill{background:#ffffff20;border:1px solid #ffffff50;padding:7px 12px;border-radius:20px;font-size:.86rem}
+main{max-width:1200px;margin:auto;padding:16px}.tabs{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:15px}
+.tabs button,.btn{border:1px solid var(--line);border-radius:9px;padding:10px 13px;background:white;color:var(--navy);font:inherit;cursor:pointer}
+.tabs button.active,.btn.primary{background:var(--navy);color:white;border-color:var(--navy)}
+.btn.danger{color:var(--red);border-color:#e4bcbc}.btn.small{padding:6px 9px;font-size:.88rem}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}.stat,.panel,.card{background:white;border:1px solid var(--line);border-radius:13px;padding:14px}
+.stat b{display:block;font-size:1.65rem;color:var(--navy)}.stat span,.muted{color:var(--muted);font-size:.87rem}
+.layout{display:grid;grid-template-columns:280px 1fr;gap:14px;align-items:start}.stack{display:grid;gap:10px}
+input,select,textarea{width:100%;border:1px solid var(--line);border-radius:8px;padding:9px;font:inherit;background:white;color:var(--ink)}
+textarea{min-height:90px;resize:vertical}.field{display:grid;gap:4px;margin:8px 0}.field label{font-weight:650;font-size:.9rem}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.row>*{flex:1}
+.student{display:flex;justify-content:space-between;gap:8px;align-items:center;text-align:left;width:100%;background:white;color:var(--ink);border:1px solid var(--line);padding:11px;border-radius:9px;cursor:pointer}
+.student.active{background:var(--pale);border-color:var(--blue)}.student small{display:block;color:var(--muted)}
+h2{font-size:1.18rem;color:var(--navy);margin:0 0 8px}h3{font-size:1rem;color:var(--blue);margin:0 0 7px}
+.progress{height:8px;background:#e7edf2;border-radius:10px;overflow:hidden}.progress i{display:block;height:100%;background:#3a8b61}
+.pill{display:inline-block;background:var(--pale);color:var(--navy);padding:3px 8px;border-radius:20px;font-size:.78rem}
+.check{display:flex;gap:8px;align-items:flex-start;margin:8px 0}.check input{width:auto;margin-top:4px;accent-color:var(--green)}
+.hidden{display:none!important}.coursecols{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.notice{background:#fff8e9;border:1px solid #ead8b4;border-radius:10px;padding:11px;color:#684b18;margin:12px 0}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.rubric{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}
+.rubric label{border:1px solid var(--line);border-radius:8px;padding:8px;display:flex;gap:6px;align-items:center;font-size:.9rem}
+table{width:100%;border-collapse:collapse;font-size:.9rem}td,th{border-bottom:1px solid var(--line);padding:8px;text-align:left}th{color:var(--navy)}
+@media(max-width:800px){.layout{grid-template-columns:1fr}.grid{grid-template-columns:repeat(2,1fr)}.coursecols{grid-template-columns:1fr}.rubric{grid-template-columns:repeat(2,1fr)}main{padding:11px}}
+@media print{header,.tabs,.actions,.notice,.sidebar{display:none!important}.layout{display:block}.panel,.card{break-inside:avoid;box-shadow:none}}
+</style></head>
+<body>
+<header><div><h1>Violín CV · Uso personal</h1><p>Tu programación, alumnado y evaluación · Comunitat Valenciana</p></div><div class="userpill" id="sessionLabel">Uso personal · Datos privados en este dispositivo</div></header>
+<main>
+<nav class="tabs">
+<button class="active" data-tab="dashboard">Resumen</button><button data-tab="students">Alumnado</button><button data-tab="curriculum">Programación</button><button data-tab="reports">Informes</button><button data-tab="library">Biblioteca</button><button data-tab="practice">Práctica</button>
+</nav>
+<section id="dashboard" class="view">
+<div class="grid" id="stats"></div><div class="coursecols" style="margin-top:12px">
+<div class="panel"><h2>Actividad reciente</h2><div id="recent" class="muted">Todavía no hay registros.</div></div>
+<div class="panel"><h2>Accesos rápidos</h2><div class="actions"><button class="btn primary" onclick="showTab('students')">Gestionar alumnado</button><button class="btn" onclick="showTab('curriculum')">Consultar programación</button><button class="btn" onclick="showTab('reports')">Ver informes</button></div></div>
+</div></section>
+<section id="students" class="view hidden">
+<div class="layout"><aside class="panel sidebar"><h2>Alumnado</h2><input id="studentSearch" placeholder="Buscar alumno/a"><div id="studentList" class="stack" style="margin-top:9px"></div><button class="btn primary" style="width:100%;margin-top:10px" id="addStudent">+ Añadir alumno/a</button></aside>
+<div id="studentDetail" class="panel"><div class="muted">Selecciona un alumno o crea una ficha.</div></div></div>
+</section>
+<section id="curriculum" class="view hidden">
+<div class="panel"><div class="row"><div class="field"><label>Curso</label><select id="currCourse"></select></div><div class="field"><label>Trimestre</label><select id="currTrim"><option value="0">Primero</option><option value="1">Segundo</option><option value="2">Tercero</option></select></div></div><div id="currDetail"></div></div>
+</section>
+<section id="reports" class="view hidden">
+<div class="panel"><h2>Informes de seguimiento</h2><div class="field"><label>Alumno/a</label><select id="reportStudent"></select></div><div id="reportDetail" class="muted">Selecciona un alumno/a.</div><div class="actions"><button class="btn" id="printReport">Imprimir informe</button><button class="btn" id="exportJson">Exportar copia de seguridad</button><button class="btn" id="importJson">Importar copia</button><input id="importFile" type="file" accept="application/json" class="hidden"></div></div>
+</section>
+
+<div class="notice">Aplicación de uso individual. Los datos se guardan en este navegador y dispositivo. Utiliza «Exportar copia de seguridad» para conservar tus registros y «Importar copia» para recuperarlos en otro dispositivo.</div>
+
+<section id="library" class="view hidden">
+ <div class="panel">
+  <h2>Biblioteca, visor y herramientas de práctica</h2>
+  <p class="muted">Catálogo de métodos, estudios, obras y materiales de consulta. Puedes asociar cada recurso a un curso y trimestre, añadir tus propias notas y adjuntar archivos que tengas derecho a utilizar.</p>
+  <div class="row">
+   <div class="field"><label>Buscar recurso</label><input id="libSearch" placeholder="Título, compositor, método..."></div>
+   <div class="field"><label>Filtrar por tipo</label><select id="libType"><option value="">Todos</option><option>Método</option><option>Estudios</option><option>Obra</option><option>Escala / técnica</option><option>Audición</option><option>Otro</option></select></div>
+  </div>
+  <div class="actions"><button class="btn primary" id="addResource">+ Añadir recurso</button><button class="btn" id="exportLibrary">Exportar catálogo</button><button class="btn" id="importLibrary">Importar catálogo</button><input id="libraryImportFile" type="file" accept="application/json" class="hidden"></div>
+  <div id="libraryList" class="stack" style="margin-top:12px"></div>
+ </div>
+ <div id="libraryEditor" class="panel hidden" style="margin-top:12px"></div>
+</section>
+
+<section id="scoreViewer" class="panel hidden" style="position:fixed;inset:12px;z-index:1000;overflow:auto;background:#f3f6f9;box-shadow:0 10px 40px #0005">
+ <div class="row" style="position:sticky;top:0;background:#f3f6f9;padding:8px 0;z-index:2">
+  <div><h2 id="viewerTitle">Visor de partitura</h2><span class="muted" id="viewerMeta">PDF y anotaciones personales</span></div>
+  <button class="btn danger" id="closeViewer">Cerrar visor</button>
+ </div>
+ <div class="coursecols">
+  <div class="panel" style="min-height:65vh">
+   <h3>Partitura</h3>
+   <div class="field"><label>Página</label><input id="viewerPage" type="number" min="1" value="1"></div>
+   <div id="pdfFrameWrap" style="height:65vh;background:#e6ebf0;border:1px solid #ccd6df;border-radius:8px;overflow:auto">
+    <div class="muted" style="padding:18px">Abre un PDF adjunto para visualizarlo aquí.</div>
+   </div>
+   <p class="muted">El visor utiliza el lector PDF integrado del navegador. La navegación, el zoom y la visualización pueden variar según el dispositivo.</p>
+  </div>
+  <div class="panel">
+   <h3>Anotación del pasaje</h3>
+   <div class="field"><label>Página</label><input id="annPage" type="number" min="1" value="1"></div>
+   <div class="field"><label>Compás / pasaje</label><input id="annMeasure" placeholder="Ej. compases 12–16, sistema 3"></div>
+   <div class="field"><label>Tipo de anotación</label><select id="annType"><option>Digitación</option><option>Arcada</option><option>Ritmo</option><option>Afinación</option><option>Articulación</option><option>Fraseo</option><option>Tempo</option><option>Dificultad técnica</option><option>Otro</option></select></div>
+   <div class="field"><label>Notas de trabajo</label><textarea id="annText" placeholder="Digitación, distribución del arco, puntos de referencia, ejercicio para resolver el pasaje..."></textarea></div>
+   <button class="btn primary" id="saveAnnotation">Guardar anotación</button>
+   <hr>
+   <h3>Anotaciones guardadas</h3>
+   <div id="annotationList" class="stack"></div>
+  </div>
+ </div>
+</section>
+
+
+<section id="practice" class="view hidden">
+ <div class="coursecols">
+  <div class="panel">
+   <h2>Metrónomo</h2>
+   <p class="muted">Pulso ajustable, compás y subdivisión. El sonido se genera en el navegador.</p>
+   <div class="field"><label>Tempo: <strong id="bpmLabel">80 BPM</strong></label><input id="bpm" type="range" min="30" max="240" value="80"></div>
+   <div class="row">
+    <div class="field"><label>Compás</label><select id="meter"><option value="2">2/4</option><option value="3">3/4</option><option value="4" selected>4/4</option><option value="5">5/4</option><option value="6">6/8</option><option value="9">9/8</option><option value="12">12/8</option></select></div>
+    <div class="field"><label>Subdivisión</label><select id="subdivision"><option value="1">Negras / pulso</option><option value="2">Corcheas</option><option value="3">Tresillos</option><option value="4">Semicorcheas</option></select></div>
+   </div>
+   <div class="row"><button class="btn primary" id="metroStart">Iniciar</button><button class="btn" id="metroStop">Detener</button></div>
+   <div class="card" style="margin-top:12px;text-align:center"><strong id="beatDisplay" style="font-size:2rem;color:#183b5b">·</strong><div class="muted" id="beatText">Preparado</div></div>
+  </div>
+  <div class="panel">
+   <h2>Afinador cromático</h2>
+   <p class="muted">Escucha el sonido captado por el micrófono y estima la nota y desviación en cents.</p>
+   <div class="row"><button class="btn primary" id="tunerStart">Activar micrófono</button><button class="btn" id="tunerStop">Parar</button></div>
+   <div style="text-align:center;padding:18px 8px">
+    <div id="tunerNote" style="font-size:3rem;font-weight:750;color:#183b5b">—</div>
+    <div id="tunerHz" class="muted">Sin lectura</div>
+    <div id="tunerCents" style="font-size:1.2rem;margin:8px">0 cents</div>
+    <div style="height:12px;background:#e8eef3;border-radius:20px;position:relative;margin:15px 4px"><div style="position:absolute;left:50%;top:-5px;height:22px;border-left:2px solid #183b5b"></div><div id="tunerNeedle" style="position:absolute;left:50%;top:0;width:4px;height:12px;background:#24744a;border-radius:4px;transform:translateX(-50%)"></div></div>
+    <div class="muted">Afinación de referencia: A4 = 440 Hz</div>
+   </div>
+   <div class="notice">Usa un entorno relativamente silencioso. En iPhone y otros móviles, el micrófono requiere permiso y normalmente una conexión HTTPS.</div>
+  </div>
+ </div>
+ <div class="panel" style="margin-top:12px">
+  <h2>Grabadora de práctica</h2>
+  <p class="muted">Graba una interpretación con el micrófono del dispositivo, reprodúcela y descarga el audio para revisarlo.</p>
+  <div class="row"><button class="btn primary" id="recordStart">● Grabar</button><button class="btn" id="recordStop" disabled>Detener grabación</button><button class="btn" id="recordPlay" disabled>Reproducir</button><button class="btn" id="recordDownload" disabled>Descargar audio</button></div>
+  <p id="recordStatus" class="muted">No hay ninguna grabación.</p>
+  <audio id="recordAudio" controls class="hidden" style="width:100%;margin-top:8px"></audio>
+ </div>
+ <div class="notice"><b>Privacidad:</b> el micrófono solo se activa cuando pulsas los botones correspondientes. El audio se procesa en el navegador; la grabación no se envía a ningún servidor. Cierra el micrófono al terminar.</div>
+</section>
+
+</main>
+<script>
+const CURRICULUM=[{"curso": "1.º Elemental", "trimestres": [{"trimestre": "1", "objetivos": "Adoptar una postura equilibrada; sujetar violín y arco sin tensión; reconocer las cuerdas; iniciar coordinación de ambas manos y producir sonido continuo.", "contenidos": "Colocación del instrumento, equilibrio corporal, cuerdas al aire, dirección y distribución básica del arco, pulso, escucha e imitación.", "estudios": "Crickboom, Le Violon I, unidades iniciales; Applebaum, String Builder I, ejercicios iniciales; Suzuki I, Twinkle, Twinkle, Little Star y variaciones. Sevcik op. 1 solo en preparación adaptada.", "tecnica": "Cuerdas al aire; arcos largos y cortos; cambios entre cuerdas adyacentes; patrones rítmicos sencillos. Sin escalas formales obligatorias.", "repertorio": "Twinkle, Twinkle, Little Star y variaciones; primera melodía sencilla de Crickboom o Applebaum.", "actividades": "Imitación; percusión corporal; cantar antes de tocar; acompañamiento del profesor; práctica de colocación frente al espejo.", "temporalizacion": "Semanas 1-3 postura y arco; 4-7 cuerdas al aire y pulso; 8-11 primeras notas; 12-15 consolidación y muestra de aula.", "evaluacion": "Observación semanal; lista de control postural; interpretación de cuerda al aire y melodía breve; grabación diagnóstica.", "minimos": "Postura funcional sin dolor; sujeción segura; sonido reconocible en cuerdas al aire; melodía corta con pulso estable."}, {"trimestre": "2", "objetivos": "Establecer patrones iniciales de dedos en primera posición; coordinar digitación y arco; leer melodías breves y mejorar afinación por imitación.", "contenidos": "Primera posición; patrones de dedos según tonalidad; détaché; legato de dos notas; cambios de cuerda; figuras y silencios básicos.", "estudios": "Crickboom I, continuación; Applebaum String Builder I; Suzuki I: Lightly Row, Song of the Wind y/o Go Tell Aunt Rhody según progreso.", "tecnica": "Patrones 0-1-2-3; escalas sencillas de una octava cuando estén preparadas; détaché y ligaduras de dos notas.", "repertorio": "Una o dos piezas Suzuki indicadas; melodía tradicional de dificultad equivalente.", "actividades": "Cantar y nombrar notas; tocar por eco; ritmos con sílabas; escalas con bordón o nota pedal; acompañamiento del profesor.", "temporalizacion": "3 semanas de patrón de dedos; 4 de coordinación; 4 de repertorio; 3-4 de repaso.", "evaluacion": "Prueba de patrón de dedos, lectura breve y pieza preparada.", "minimos": "Primera posición funcional; coordinación elemental; una escala de una octava y dos piezas breves o equivalentes."}, {"trimestre": "3", "objetivos": "Consolidar primera posición; mantener pulso y continuidad; diferenciar articulaciones y dinámicas básicas; tocar ante otras personas.", "contenidos": "Détaché, legato de dos y cuatro notas; cambios de cuerda; dinámicas piano y forte; fraseo elemental; lectura de pequeñas melodías.", "estudios": "Crickboom I y Applebaum I, selección de consolidación; Suzuki I: Allegro y/o Perpetual Motion solo si el nivel lo permite.", "tecnica": "Escala de una octava en tonalidades trabajadas; patrones de dedos; arco en mitad y arco completo; coordinación de cambios de cuerda.", "repertorio": "Allegro o Perpetual Motion de Suzuki si procede; pieza contrastante de Crickboom o repertorio tradicional.", "actividades": "Memorizar fragmentos cortos; grabación y escucha; audición interna; pequeña interpretación pública.", "temporalizacion": "Consolidación técnica al inicio; repertorio en el centro; audición y evaluación final al cierre.", "evaluacion": "Lista de control de postura, afinación, pulso, articulación y continuidad.", "minimos": "Interpretar dos piezas breves con continuidad; mantener primera posición y arco controlado; participar en muestra adaptada."}]}, {"curso": "2.º Elemental", "trimestres": [{"trimestre": "1", "objetivos": "Consolidar primera posición; mejorar independencia de dedos; estabilizar pulso y ampliar control del arco.", "contenidos": "Patrones de digitación; cambios de cuerda; détaché; legato de dos y cuatro notas; articulación clara; lectura rítmica.", "estudios": "Wohlfahrt op. 45, selección inicial n.º 1-5 según edición; Sevcik op. 1, ejercicios breves de primera posición; Crickboom II o Applebaum I como apoyo.", "tecnica": "Escalas de una octava en Re y La mayores u otras tonalidades adecuadas; arpegio de tónica; ligaduras de dos y cuatro notas.", "repertorio": "Bach, Minuet I o II en versión pedagógica; piezas de Suzuki I-II adecuadas al nivel.", "actividades": "Estudio por fragmentos; afinación con nota de referencia; metrónomo lento; tocar con acompañamiento grabado o piano.", "temporalizacion": "4 semanas de técnica y estudios; 6 de repertorio; 4 de consolidación.", "evaluacion": "Estudio, escala y obra breve; observación del sonido y del pulso.", "minimos": "Primera posición estable; dos estudios o ejercicios; una escala de una octava y una pieza completa."}, {"trimestre": "2", "objetivos": "Desarrollar legato y articulación; mejorar afinación de patrones; ampliar lectura y fraseo.", "contenidos": "Ligaduras de dos y cuatro notas; cambios de cuerda; martelé introductorio si hay relajación; dinámicas; anacrusa y frase.", "estudios": "Wohlfahrt op. 45, selección n.º 6-10; Sevcik op. 1, ejercicios de coordinación y articulación.", "tecnica": "Escalas de una octava en tonalidades trabajadas; arpegios de tónica; détaché y legato.", "repertorio": "Minuet III o Musette de Bach en arreglo pedagógico; Hunter's Chorus de Weber o pieza equivalente.", "actividades": "Análisis de frases; cantar antes de tocar; alternar arco separado y ligado; acompañamiento pianístico.", "temporalizacion": "4 semanas de estudio técnico; 6 de obra; 4 de repaso y audición.", "evaluacion": "Prueba de escala, estudio y fragmento de repertorio.", "minimos": "Mantener pulso; distinguir détaché y legato; interpretar una obra breve con dinámicas básicas."}, {"trimestre": "3", "objetivos": "Afianzar aprendizajes; aumentar continuidad; preparar interpretación pública y lectura a primera vista sencilla.", "contenidos": "Primera posición; cambios de cuerda; articulación; fraseo; dinámicas; lectura de melodías breves.", "estudios": "Wohlfahrt op. 45, selección n.º 11-15; ejercicios de Sevcik op. 1; sustituibles por estudios equivalentes.", "tecnica": "Escalas de una octava en tonalidades trabajadas; arpegios; patrones rítmicos; control del arco en distintas partes.", "repertorio": "Gavotte de Gossec en versión adecuada; Bourrée o pieza barroca breve adaptada; selección Suzuki II como alternativa.", "actividades": "Simulacro de audición; lectura a primera vista de 4-8 compases; tocar en dúo con profesor; autoevaluación guiada.", "temporalizacion": "4 semanas de consolidación; 6 de repertorio; 4 de preparación final.", "evaluacion": "Interpretación con continuidad, estudio técnico y lectura breve.", "minimos": "Una escala, dos estudios o ejercicios y dos piezas contrastantes durante el trimestre o curso, según plan individual."}]}, {"curso": "3.º Elemental", "trimestres": [{"trimestre": "1", "objetivos": "Consolidar primera posición; ampliar extensiones; mejorar sonido y articulación; preparar introducción a posiciones superiores.", "contenidos": "Independencia de dedos; extensiones; cambios de cuerda; détaché, legato y martelé; afinación de intervalos; fraseo.", "estudios": "Wohlfahrt op. 45, selección n.º 16-20; Kayser op. 20, selección inicial n.º 1-3 solo si se consolidaron prerrequisitos.", "tecnica": "Escalas de dos octavas en tonalidades adecuadas; arpegios de tónica; patrones de dedos; extensiones sin tensión.", "repertorio": "Küchler, Concertino op. 11, movimiento o sección apropiada; alternativa Rieding op. 35 si procede.", "actividades": "Estudio lento con metrónomo; análisis de arcadas; cantar frases; acompañamiento pianístico; práctica por células.", "temporalizacion": "4 semanas de técnica; 6 de estudio y obra; 4 de consolidación.", "evaluacion": "Escala de dos octavas, estudio y fragmento de concertino.", "minimos": "Primera posición afinada; arco estable; una escala de dos octavas y movimiento o pieza concertante adaptada."}, {"trimestre": "2", "objetivos": "Introducir cambios entre primera y tercera posición si existe preparación; reforzar afinación y coordinación; ampliar articulaciones.", "contenidos": "Preparación de tercera posición; desplazamiento guiado; anticipación auditiva; détaché rápido; legato; martelé.", "estudios": "Wohlfahrt op. 45, selección n.º 21-25; Kayser op. 20, selección n.º 4-6; Sevcik op. 8 solo como preparación de cambios.", "tecnica": "Escalas de dos octavas; arpegios; ejercicios de tercera posición en una cuerda; notas de referencia.", "repertorio": "Rieding op. 34 o Seitz, Concierto n.º 2 op. 13; elegir una obra según nivel.", "actividades": "Desplazamientos sin arco; comparar nota de llegada; escalas en primera y tercera; ensayo con piano.", "temporalizacion": "4 semanas de preparación de posición; 6 de obra; 4 de repaso.", "evaluacion": "Ejercicio de cambio, estudio y obra.", "minimos": "Realizar desplazamientos preparados con orientación; mantener pulso y afinación en primera posición; interpretar repertorio seleccionado."}, {"trimestre": "3", "objetivos": "Consolidar primera posición y primeros cambios; desarrollar fraseo y continuidad; realizar interpretación pública.", "contenidos": "Tercera posición inicial si adquirida; articulaciones básicas; dinámicas; afinación; lectura y memoria de fragmentos.", "estudios": "Wohlfahrt op. 45, selección n.º 26-30; Kayser op. 20, selección n.º 7-9.", "tecnica": "Escalas de dos octavas; arpegios; patrones de tercera posición; ejercicios de arco y cambios de cuerda.", "repertorio": "Seitz, Concierto n.º 2 op. 13 o Rieding op. 25/34 según edición y nivel; alternativa barroca breve.", "actividades": "Simulacro de audición; acompañamiento; grabación y revisión de afinación; lectura a primera vista sencilla.", "temporalizacion": "3 semanas de repaso técnico; 7 de repertorio; 4 de preparación y evaluación.", "evaluacion": "Escala, estudio, obra y observación de autonomía.", "minimos": "Primera posición consolidada; trabajo de tercera solo si se ha introducido; una obra completa o movimiento con continuidad."}]}, {"curso": "4.º Elemental", "trimestres": [{"trimestre": "1", "objetivos": "Preparar transición a Profesional; consolidar primera y tercera posición; desarrollar sonido, afinación y lectura.", "contenidos": "Cambios entre posiciones; segunda posición introductoria si procede; articulaciones; control del arco; dobles cuerdas preparatorias.", "estudios": "Wohlfahrt op. 45, selección n.º 31-35; Kayser op. 20, selección n.º 10-13; Sitt op. 32 solo estudios compatibles.", "tecnica": "Escalas de dos octavas; arpegios; tercera posición; ejercicios de afinación y coordinación.", "repertorio": "Rieding op. 35 o Seitz, concierto adecuado; alternativa: movimiento de sonata barroca.", "actividades": "Análisis de digitaciones; estudio por secciones; lectura a primera vista; trabajo con pianista.", "temporalizacion": "4 semanas de posiciones; 6 de estudios y obra; 4 de consolidación.", "evaluacion": "Escala, estudio, obra y prueba de lectura.", "minimos": "Primera y tercera posición funcionales; repertorio concertante o equivalente; hábitos de estudio autónomo."}, {"trimestre": "2", "objetivos": "Ampliar dominio de posiciones; mejorar afinación; introducir recursos de arco y dobles cuerdas sencillas.", "contenidos": "Segunda posición y cambios entre primera, segunda y tercera; martelé; spiccato introductorio; dobles cuerdas elementales.", "estudios": "Wohlfahrt op. 45, selección n.º 36-40; Kayser op. 20, selección n.º 14-17; Sitt op. 32, ejercicios de posición.", "tecnica": "Escalas de dos octavas y extensión a tres cuando proceda; arpegios; cambios de posición; dobles cuerdas sencillas.", "repertorio": "Vivaldi RV 356, movimiento adaptado si procede; alternativa Küchler op. 15 o Seitz.", "actividades": "Desplazamientos sin arco y luego con arco; afinación por intervalos; ensayo con piano; práctica lenta y rítmica.", "temporalizacion": "4 semanas de posiciones; 6 de obra; 4 de repaso.", "evaluacion": "Cambios de posición, estudio, escala y fragmento de obra.", "minimos": "Cambios preparados afinados; control de arco; repertorio adecuado a la transición."}, {"trimestre": "3", "objetivos": "Consolidar aprendizajes instrumentales; demostrar preparación para nivel profesional; interpretar repertorio contrastante.", "contenidos": "Primera, segunda y tercera posición; lectura; afinación; articulaciones; fraseo; memoria y escenario.", "estudios": "Wohlfahrt op. 45, selección n.º 41-45 o estudios anteriores pendientes; Kayser op. 20, selección n.º 18-20; Sevcik op. 8.", "tecnica": "Escalas de dos octavas; arpegios; cambios de posición; introducción a tres octavas solo si es viable.", "repertorio": "Opción ordinaria: concierto de Rieding/Seitz o movimiento de Vivaldi. Accolay n.º 1 solo como ampliación/preparación excepcional. Añadir pieza lírica.", "actividades": "Simulacro de prueba; audición pública; lectura a primera vista; autoevaluación y plan de verano.", "temporalizacion": "3 semanas de repaso; 7 de repertorio; 4 de preparación final.", "evaluacion": "Prueba global de técnica, estudio, obra y lectura.", "minimos": "Dominio funcional de primera y tercera posición; obra concertante o equivalente; continuidad, afinación y autonomía básica."}]}, {"curso": "1.º Profesional", "trimestres": [{"trimestre": "1", "objetivos": "Evaluación inicial; consolidar posiciones; desarrollar sonido y arco; iniciar estudios profesionales sin salto brusco.", "contenidos": "Cambios de posición; articulaciones; afinación; escalas de tres octavas progresivas; coordinación; vibrato según madurez.", "estudios": "Kayser op. 20, selección avanzada pendiente; Mazas op. 36 parte I, Études spéciales, selección inicial. Kreutzer solo como introducción si procede.", "tecnica": "Escalas de dos y tres octavas; arpegios mayores y menores; détaché, legato, martelé y spiccato inicial.", "repertorio": "Accolay n.º 1 si no se ha trabajado y corresponde; alternativa Vivaldi RV 356 o concierto equivalente.", "actividades": "Diagnóstico técnico; planificación semanal; trabajo de pasajes; acompañamiento pianístico.", "temporalizacion": "2 semanas de evaluación inicial; 5 de técnica y estudios; 6 de obra; 2 de audición.", "evaluacion": "Prueba inicial, escala, estudio y obra.", "minimos": "Prerrequisitos de Profesional; escala adecuada; estudio trabajado y obra con continuidad."}, {"trimestre": "2", "objetivos": "Ampliar agilidad y control del arco; consolidar cambios de posición; comenzar dobles cuerdas sistemáticas.", "contenidos": "Articulaciones variadas; coordinación; afinación en posiciones; dobles cuerdas sencillas; control del vibrato; fraseo barroco.", "estudios": "Kayser op. 20, selección según necesidades; Mazas op. 36 I, selección siguiente; Kreutzer n.º 1 solo si prerrequisitos suficientes.", "tecnica": "Escalas de tres octavas progresivas; arpegios; terceras y sextas preparatorias; spiccato y martelé.", "repertorio": "Vivaldi RV 356 o concierto barroco equivalente; alternativa Händel, sonata en versión adecuada.", "actividades": "Estudio de articulación; ornamentación básica; trabajo con acompañamiento; grabación de fraseo.", "temporalizacion": "4 semanas de estudio; 6 de repertorio; 4 de consolidación.", "evaluacion": "Escala, estudio, fragmento barroco y observación de estilo.", "minimos": "Afinación y pulso; aplicar articulaciones; interpretar obra barroca con fraseo coherente."}, {"trimestre": "3", "objetivos": "Iniciar trabajo sistemático de Kreutzer; consolidar autonomía; integrar técnica y musicalidad.", "contenidos": "Lectura y estudio de estudios clásicos; cambios de posición; control del sonido; articulación, fraseo y memoria.", "estudios": "Kreutzer n.º 1-2 como selección orientativa; Mazas I; Kayser solo para refuerzo individual.", "tecnica": "Escalas de tres octavas según preparación; arpegios; ejercicios de afinación; patrones de arco y dobles cuerdas.", "repertorio": "Bach, Sonata n.º 1 BWV 1001, movimiento adecuado; alternativa Händel o concierto clásico de nivel equivalente. Mozart K. 207 solo si procede.", "actividades": "Análisis formal; lectura a primera vista; audición de versiones; interpretación con piano o continuo.", "temporalizacion": "4 semanas de estudios; 6 de repertorio; 4 de evaluación y audición.", "evaluacion": "Estudio, escala, obra y autoevaluación.", "minimos": "Abordar un estudio de Kreutzer con comprensión técnica; interpretar obra contrastante; autonomía creciente."}]}, {"curso": "2.º Profesional", "trimestres": [{"trimestre": "1", "objetivos": "Afianzar técnica de Kreutzer; mejorar articulación, afinación y control de arco; consolidar estilo clásico.", "contenidos": "Détaché, legato, martelé; cambios de posición; coordinación; escalas, arpegios y fraseo clásico.", "estudios": "Kreutzer n.º 1-3, seleccionando los no dominados; Mazas I; Sevcik para dificultades concretas.", "tecnica": "Escalas de tres octavas; arpegios mayores y menores; articulaciones variadas; dobles cuerdas preparatorias.", "repertorio": "Mozart K. 207 o K. 211 según nivel; alternativa concierto barroco o sonata clásica.", "actividades": "Análisis de estructura; metrónomo; comparación de articulaciones; ensayo con pianista.", "temporalizacion": "4 semanas de estudios; 6 de obra; 4 de audición y consolidación.", "evaluacion": "Escala, estudio y obra completa o movimiento.", "minimos": "Estudios seleccionados con afinación y articulación; obra clásica con estilo y continuidad."}, {"trimestre": "2", "objetivos": "Desarrollar golpes de arco; mejorar dobles cuerdas; profundizar en lenguaje barroco y clásico.", "contenidos": "Spiccato, martelé y sautillé preparatorio; dobles cuerdas; cambios de posición; ornamentación y articulación barroca.", "estudios": "Kreutzer n.º 4-6 como selección; Mazas I; Dont op. 37 solo como material preparatorio si se necesita.", "tecnica": "Escalas de tres octavas; arpegios; terceras y sextas; ejercicios de articulación y punto de contacto.", "repertorio": "Mozart K. 211 o movimiento de Bach de nivel adecuado; alternativa Händel.", "actividades": "Ornamentación; análisis de bajo y frase; estudio lento de pasajes; interpretación acompañada.", "temporalizacion": "4 semanas de técnica; 6 de repertorio; 4 de repaso.", "evaluacion": "Prueba de dobles cuerdas, estudio y obra.", "minimos": "Control de articulación; afinación estable en pasajes trabajados; diferenciación estilística."}, {"trimestre": "3", "objetivos": "Integrar técnica y expresión; desarrollar memoria; preparar repertorio de audición.", "contenidos": "Articulaciones combinadas; fraseo; afinación en posiciones; lectura a primera vista; memoria y seguridad escénica.", "estudios": "Kreutzer n.º 7-9 como selección orientativa; Mazas I; estudio anterior de recuperación si persiste dificultad.", "tecnica": "Escalas de tres octavas; arpegios; dobles cuerdas; ejercicios de arco.", "repertorio": "Beethoven, Romanza op. 40, o Mozart K. 211/K. 216 si está al alcance; alternativa Bach o sonata barroca.", "actividades": "Audición pública; grabación completa; análisis de errores; lectura a primera vista.", "temporalizacion": "3 semanas de repaso; 7 de obra; 4 de preparación final.", "evaluacion": "Interpretación pública, estudio, escala y lectura.", "minimos": "Programa breve coherente; estudio preparado; continuidad y estilo reconocible."}]}, {"curso": "3.º Profesional", "trimestres": [{"trimestre": "1", "objetivos": "Consolidar Kreutzer; desarrollar agilidad y afinación; abordar repertorio clásico de mayor exigencia.", "contenidos": "Golpes de arco; cambios de posición; dobles cuerdas; vibrato; fraseo y forma clásica.", "estudios": "Kreutzer n.º 10-12 como selección; Mazas I o II; Fiorillo op. 3 si preparado.", "tecnica": "Escalas de tres octavas; arpegios; terceras y sextas; octavas preparatorias; spiccato y sautillé.", "repertorio": "Mozart K. 216; alternativa Beethoven Romanza op. 50 o concierto clásico equivalente.", "actividades": "Análisis formal; estudio de cadencias; trabajo con piano; grabación de afinación y sonido.", "temporalizacion": "4 semanas de estudios; 6 de obra; 4 de consolidación.", "evaluacion": "Escala, estudio, fragmento concertante y análisis breve.", "minimos": "Estudio de Kreutzer controlado; afinación estable; interpretación de estilo clásico."}, {"trimestre": "2", "objetivos": "Ampliar recursos de arco; profundizar en dobles cuerdas; trabajar repertorio barroco polifónico.", "contenidos": "Sautillé; ricochet preparatorio; dobles cuerdas; acordes; ornamentación y articulación barroca.", "estudios": "Kreutzer n.º 13-15, selección; Mazas II, selección; Fiorillo op. 3, selección adecuada.", "tecnica": "Escalas de tres octavas; arpegios; terceras y sextas; octavas; acordes de tres notas.", "repertorio": "Vivaldi RV 269, movimiento adecuado; alternativa Bach, Sonata n.º 2 BWV 1003, movimientos seleccionados.", "actividades": "Estudio de polifonía; análisis de voces; tocar voces por separado; ensayo con acompañamiento.", "temporalizacion": "4 semanas de técnica; 6 de repertorio; 4 de repaso.", "evaluacion": "Estudio, dobles cuerdas y movimiento barroco.", "minimos": "Diferenciar voces y articulaciones; afinación en intervalos; continuidad musical."}, {"trimestre": "3", "objetivos": "Desarrollar expresividad; integrar técnica avanzada; fortalecer autonomía interpretativa.", "contenidos": "Fraseo romántico; vibrato; calidad sonora; articulaciones; memoria; lectura a primera vista.", "estudios": "Kreutzer n.º 16-18, selección; Mazas II o Fiorillo; revisión de estudios anteriores.", "tecnica": "Escalas de tres octavas; arpegios; dobles cuerdas; control del arco en distintas dinámicas.", "repertorio": "Beethoven, Romanza op. 50; alternativa Kreisler, Sicilienne et Rigaudon, o concierto clásico trabajado.", "actividades": "Comparación de interpretaciones; grabación; audición pública; autoevaluación de fraseo.", "temporalizacion": "3 semanas de estudios; 7 de obra; 4 de preparación de audición.", "evaluacion": "Interpretación de memoria cuando proceda; estudio; escala; valoración de estilo.", "minimos": "Fraseo coherente; sonido controlado; autonomía en preparación de obra."}]}, {"curso": "4.º Profesional", "trimestres": [{"trimestre": "1", "objetivos": "Consolidar técnica avanzada; mejorar precisión de posiciones y dobles cuerdas; ampliar repertorio clásico-romántico.", "contenidos": "Cambios rápidos; octavas; décimas preparatorias; armónicos; spiccato y sautillé; control de vibrato.", "estudios": "Kreutzer n.º 19-21, selección; Dont op. 37, ejercicios preparatorios; Fiorillo como complemento.", "tecnica": "Escalas de tres octavas; arpegios; terceras, sextas y octavas; ejercicios de afinación.", "repertorio": "Mozart K. 218; alternativa Bach BWV 1005, movimiento adecuado, o Beethoven sonata.", "actividades": "Análisis de dificultades; digitación y arcadas alternativas; práctica lenta; acompañamiento pianístico.", "temporalizacion": "4 semanas de técnica; 6 de obra; 4 de consolidación.", "evaluacion": "Escalas, estudio, dobles cuerdas y obra.", "minimos": "Control de posiciones y afinación; estudio resuelto; interpretación estilísticamente coherente."}, {"trimestre": "2", "objetivos": "Perfeccionar golpes de arco; ampliar recursos de mano izquierda; abordar repertorio de mayor extensión.", "contenidos": "Ricochet; staccato ligado; acordes; armónicos; dobles cuerdas; forma y fraseo.", "estudios": "Kreutzer n.º 22-24, selección; Dont op. 37, ejercicios seleccionados; Fiorillo op. 3 complementario.", "tecnica": "Escalas de tres octavas; arpegios de séptima; dobles cuerdas; acordes de tres y cuatro notas.", "repertorio": "Mozart K. 219 como ampliación; alternativa Beethoven op. 24 o Bach BWV 1005. Mendelssohn op. 64 solo por movimientos si procede.", "actividades": "Análisis de cadencias; pasajes; interpretación con piano; comparación estilística.", "temporalizacion": "4 semanas de estudios; 6 de repertorio; 4 de audición.", "evaluacion": "Estudio, escala, pasaje virtuoso y obra.", "minimos": "Articulación clara; afinación en dobles cuerdas trabajadas; fraseo y continuidad."}, {"trimestre": "3", "objetivos": "Consolidar técnica avanzada; desarrollar personalidad interpretativa; preparar audición contrastante.", "contenidos": "Fraseo clásico-romántico; control de dinámicas; vibrato; memoria; lectura; autonomía.", "estudios": "Kreutzer n.º 25-27, selección; Dont op. 37 o Fiorillo según necesidades; repaso técnico individual.", "tecnica": "Escalas y arpegios de tres octavas; dobles cuerdas; articulaciones avanzadas.", "repertorio": "Beethoven, Sonata op. 24; alternativa Mozart K. 218/K. 219 o Bach según repertorio anual.", "actividades": "Simulacro de audición; grabación completa; análisis de afinación, ritmo y sonido; ensayo con pianista.", "temporalizacion": "3 semanas de repaso; 7 de repertorio; 4 de evaluación.", "evaluacion": "Programa de audición, estudio y prueba técnica.", "minimos": "Interpretación continua; dominio de pasajes esenciales; diferenciación estilística y autonomía."}]}, {"curso": "5.º Profesional", "trimestres": [{"trimestre": "1", "objetivos": "Desarrollar virtuosismo equilibrado; mejorar resistencia y precisión; profundizar en repertorio romántico.", "contenidos": "Técnica avanzada de arco; dobles cuerdas; octavas y décimas; armónicos; sonido y fraseo.", "estudios": "Fiorillo op. 3, selección media-avanzada; Rode op. 22, caprichos iniciales seleccionados; Dont op. 35 solo si preparado.", "tecnica": "Escalas de tres octavas; arpegios; escalas en terceras y sextas; octavas; spiccato y sautillé.", "repertorio": "Mendelssohn op. 64, movimiento o secciones según nivel; alternativa Beethoven op. 24 o concierto equivalente.", "actividades": "Análisis formal; cadencias; práctica por bloques; ensayo con piano.", "temporalizacion": "4 semanas de técnica; 6 de repertorio; 4 de consolidación.", "evaluacion": "Estudio, escala, pasaje y obra.", "minimos": "Precisión técnica; calidad sonora; autonomía en repertorio extenso."}, {"trimestre": "2", "objetivos": "Perfeccionar recursos virtuosos; desarrollar resistencia; trabajar concierto romántico de mayor exigencia.", "contenidos": "Ricochet; staccato volante; acordes; dobles cuerdas; control de arco; fraseo romántico.", "estudios": "Fiorillo op. 3, selección siguiente; Rode op. 22, caprichos seleccionados; Dont op. 35 como ampliación.", "tecnica": "Escalas de tres octavas; arpegios; dobles cuerdas; acordes; armónicos naturales y artificiales.", "repertorio": "Bruch op. 26, movimiento o secciones; alternativa Lalo, Symphonie espagnole, movimiento seleccionado según nivel.", "actividades": "Pasajes difíciles; análisis de grabaciones; práctica de resistencia con pausas; ensayo pianístico.", "temporalizacion": "4 semanas de estudios; 6 de concierto; 4 de audición.", "evaluacion": "Estudio avanzado, técnica y obra concertante.", "minimos": "Calidad de sonido en pasajes exigentes; resolver articulaciones; sostener fraseo y pulso."}, {"trimestre": "3", "objetivos": "Integrar técnica y expresividad; desarrollar estilo personal; preparar repertorio público.", "contenidos": "Sonido, vibrato, articulaciones virtuosas, afinación aguda, memoria y presencia escénica.", "estudios": "Fiorillo op. 3 y Rode op. 22, selección según dificultades; Dont op. 35 como ampliación.", "tecnica": "Escalas y arpegios; dobles cuerdas; cambios rápidos; control de arco y dinámica.", "repertorio": "Bruch op. 26 o Mendelssohn op. 64; pieza contrastante como Kreisler, Liebesleid, o Wieniawski, Légende op. 17.", "actividades": "Audición completa; grabación; revisión de pasajes; trabajo de memoria; ensayo con pianista.", "temporalizacion": "3 semanas de técnica; 7 de repertorio; 4 de evaluación.", "evaluacion": "Estudio, concierto, pieza contrastante y autoevaluación.", "minimos": "Movimiento concertante con continuidad; autonomía y madurez musical."}]}, {"curso": "6.º Profesional", "trimestres": [{"trimestre": "1", "objetivos": "Realizar diagnóstico final; consolidar técnica avanzada; organizar repertorio de acceso a estudios superiores.", "contenidos": "Escalas, arpegios, dobles cuerdas, acordes, armónicos; afinación; golpes de arco; autonomía y memoria.", "estudios": "Rode op. 22, selección; Dont op. 35, selección; Fiorillo op. 3 según necesidades. Paganini op. 1 no será mínimo común.", "tecnica": "Escalas de tres octavas; arpegios; terceras, sextas y octavas; acordes; ejercicios de arco.", "repertorio": "Mozart K. 219 o concierto clásico equivalente; Bach, Sonata/Partita para violín solo, movimiento seleccionado.", "actividades": "Diagnóstico de repertorio; calendario; simulacro de prueba; análisis de requisitos de acceso de centros concretos.", "temporalizacion": "2 semanas de diagnóstico; 5 de técnica; 6 de repertorio; 2 de audición.", "evaluacion": "Estudio, escalas, obra clásica y obra barroca.", "minimos": "Repertorio técnicamente viable; afinación estable; autonomía de preparación."}, {"trimestre": "2", "objetivos": "Perfeccionar repertorio concertante; desarrollar madurez estilística; mejorar preparación escénica.", "contenidos": "Técnica avanzada; fraseo; cadencias; memoria; control del sonido; resistencia y gestión de práctica.", "estudios": "Rode op. 22, selección siguiente; Dont op. 35, selección; Fiorillo como refuerzo.", "tecnica": "Escalas y arpegios de tres octavas; dobles cuerdas; acordes; articulaciones avanzadas; lectura a primera vista.", "repertorio": "Mendelssohn op. 64 o Bruch op. 26; Beethoven op. 61 solo si nivel y programa de acceso lo justifican.", "actividades": "Simulacro de acceso; ensayo con piano; trabajo de memoria; revisión audiovisual; planificación de descanso y calentamiento.", "temporalizacion": "4 semanas de estudios; 7 de repertorio; 3 de simulacro.", "evaluacion": "Prueba de programa, técnica y capacidad de recuperación ante errores.", "minimos": "Repertorio avanzado con continuidad, estilo y seguridad; control de pasajes esenciales."}, {"trimestre": "3", "objetivos": "Cerrar etapa profesional; demostrar autonomía técnica y artística; preparar pruebas de acceso según convocatorias vigentes.", "contenidos": "Repaso de escalas y estudios; lectura a primera vista; memoria; repertorio de estilos; interpretación pública y gestión escénica.", "estudios": "Selección final de Rode, Dont op. 35 y Fiorillo; repaso de Kreutzer cuando sea útil. Paganini solo como ampliación individual.", "tecnica": "Prueba integral de escalas, arpegios, dobles cuerdas y articulaciones; lectura a primera vista adaptada.", "repertorio": "Programa contrastante barroco/clásico y romántico: Bach BWV 1003/1004, Mendelssohn op. 64 o Bruch op. 26, según nivel y requisitos de acceso.", "actividades": "Simulacro de prueba; interpretación pública; ensayo con pianista; grabación del programa completo; revisión de errores.", "temporalizacion": "3 semanas de consolidación técnica; 6 de repertorio; 3 de simulacros y audiciones; 2 de evaluación final.", "evaluacion": "Estudios, escalas, arpegios, programa contrastante, lectura a primera vista y autonomía.", "minimos": "Dominio técnico y musical acorde con la finalización de Profesional; repertorio contrastante solvente; afinación, ritmo, sonido y autonomía."}]}];
+const FIELDS=[["objetivos","Objetivos"],["contenidos","Contenidos"],["estudios","Métodos y estudios"],["tecnica","Técnica y escalas"],["repertorio","Repertorio"],["actividades","Actividades"],["temporalizacion","Temporalización"],["evaluacion","Evaluación"],["minimos","Mínimos"]];
+const ITEMS={estudios:"Estudios trabajados",tecnica:"Escalas y técnica",repertorio:"Obra o movimiento preparado",lectura:"Lectura a primera vista",impro:"Improvisación",conjunto:"Práctica de conjunto",audicion:"Audición / análisis",autonomia:"Autonomía de estudio"};
+let db=JSON.parse(localStorage.getItem("violinCVDepartment")||'{"teachers":[],"students":[],"records":{}}');
+let selectedStudent=null, currCourse=0,currTrim=0, cloudSession=null;
+const $=id=>document.getElementById(id);
+function persist(){localStorage.setItem("violinCVDepartment",JSON.stringify(db));renderDashboard();}
+function showTab(id){document.querySelectorAll(".view").forEach(x=>x.classList.toggle("hidden",x.id!==id));document.querySelectorAll(".tabs button").forEach(x=>x.classList.toggle("active",x.dataset.tab===id));if(id==="students")renderStudents();if(id==="curriculum")renderCurriculum();if(id==="reports")renderReports();if(id==="library")renderLibrary();}
+document.querySelectorAll(".tabs button").forEach(b=>b.onclick=()=>showTab(b.dataset.tab));
+function recKey(s,c,t){return `${s}|${c}|${t}`;}
+function record(s,c,t){let k=recKey(s,c,t);return db.records[k]||(db.records[k]={checks:{},notes:"",grade:"",teacher:"",updated:""});}
+function renderDashboard(){let n=db.students.length, r=Object.values(db.records), completed=r.reduce((a,x)=>a+Object.values(x.checks||{}).filter(Boolean).length,0), checked=r.reduce((a,x)=>a+Object.keys(ITEMS).length,0);$("stats").innerHTML=`<div class="stat"><b>${n}</b><span>Alumnos/as registrados</span></div><div class="stat"><b>${r.length}</b><span>Fichas con seguimiento</span></div><div class="stat"><b>${completed}</b><span>Aprendizajes marcados</span></div><div class="stat"><b>${checked?Math.round(completed/checked*100):0}%</b><span>Progreso registrado</span></div>`;let recent=r.filter(x=>x.updated).sort((a,b)=>b.updated.localeCompare(a.updated)).slice(0,5);$("recent").innerHTML=recent.length?recent.map(x=>`<p>Actualización: ${new Date(x.updated).toLocaleString("es-ES")}</p>`).join(""):"Todavía no hay registros.";}
+function renderStudents(){let q=$("studentSearch").value.toLowerCase();$("studentList").innerHTML="";db.students.filter(s=>s.name.toLowerCase().includes(q)).forEach(s=>{let b=document.createElement("button");b.className="student"+(s.id===selectedStudent?" active":"");b.innerHTML=`<span>${esc(s.name)}<small>${esc(s.course||"Curso sin asignar")}</small></span><span>›</span>`;b.onclick=()=>{selectedStudent=s.id;renderStudents();};$("studentList").appendChild(b);});if(selectedStudent)renderStudentDetail();else $("studentDetail").innerHTML='<div class="muted">Selecciona un alumno o crea una ficha.</div>';fillReportSelect();}
+function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function renderStudentDetail(){let s=db.students.find(x=>x.id===selectedStudent);if(!s)return;let root=$("studentDetail");root.innerHTML=`<div class="row"><h2>${esc(s.name)}</h2><span class="pill">${esc(s.course||"Sin curso")}</span></div><div class="row"><div class="field"><label>Nombre y apellidos</label><input id="stName" value="${esc(s.name)}"></div><div class="field"><label>Curso</label><select id="stCourse">${CURRICULUM.map(c=>`<option ${c.curso===s.course?"selected":""}>${c.curso}</option>`).join("")}</select></div></div><div class="row"><div class="field"><label>Profesor/a responsable</label><input id="stTeacher" value="${esc(s.teacher||"")}"></div><div class="field"><label>Identificador interno (opcional)</label><input id="stCode" value="${esc(s.code||"")}" placeholder="Evita DNI u otros datos sensibles"></div></div><div class="actions"><button class="btn primary" id="saveStudent">Guardar ficha</button><button class="btn danger" id="deleteStudent">Eliminar alumno</button></div><hr><h3>Seguimiento por trimestres</h3><div id="studentRecords"></div>`;
+$("saveStudent").onclick=()=>{s.name=$("stName").value.trim();s.course=$("stCourse").value;s.teacher=$("stTeacher").value.trim();s.code=$("stCode").value.trim();persist();renderStudents();};
+$("deleteStudent").onclick=()=>{if(confirm("¿Eliminar el alumno y sus registros de seguimiento?")){db.students=db.students.filter(x=>x.id!==s.id);Object.keys(db.records).forEach(k=>{if(k.startsWith(s.id+"|"))delete db.records[k];});selectedStudent=null;persist();renderStudents();}};
+let list=$("studentRecords");CURRICULUM.forEach((c,ci)=>{if(c.curso!==s.course)return;c.trimestres.forEach((t,ti)=>{let r=record(s.id,ci,ti),done=Object.values(r.checks).filter(Boolean).length;let b=document.createElement("button");b.className="student";b.innerHTML=`<span>Trimestre ${ti+1}<small>${done}/${Object.keys(ITEMS).length} indicadores · ${r.grade||"Sin calificación"}</small></span><span>Editar ›</span>`;b.onclick=()=>openRecordEditor(s,ci,ti);list.appendChild(b);});});}
+function openRecordEditor(s,ci,ti){let r=record(s.id,ci,ti),c=CURRICULUM[ci],t=c.trimestres[ti];let root=$("studentDetail");root.innerHTML=`<button class="btn small" id="backStudent">← Volver a ficha</button><h2 style="margin-top:12px">${esc(s.name)} · ${c.curso} · Trimestre ${ti+1}</h2><div class="card"><h3>Programación del trimestre</h3>${FIELDS.map(([k,l])=>`<p><b>${l}:</b> ${esc(t[k]||"")}</p>`).join("")}</div><div class="card"><h3>Registro de aprendizajes</h3>${Object.entries(ITEMS).map(([k,l])=>`<label class="check"><input type="checkbox" data-check="${k}" ${r.checks[k]?"checked":""}>${l}</label>`).join("")}<div class="field"><label>Valoración formativa</label><div class="rubric">${["1 · Inicial","2 · En proceso","3 · Adecuado","4 · Consolidado"].map(v=>`<label><input type="radio" name="grade" value="${v}" ${r.grade===v?"checked":""}>${v}</label>`).join("")}</div></div><div class="field"><label>Observaciones y acuerdos</label><textarea id="recNotes">${esc(r.notes||"")}</textarea></div><div class="field"><label>Profesor/a</label><input id="recTeacher" value="${esc(r.teacher||s.teacher||"")}"></div><div class="actions"><button class="btn primary" id="saveRecord">Guardar seguimiento</button></div></div>`;
+$("backStudent").onclick=renderStudentDetail;$("saveRecord").onclick=()=>{document.querySelectorAll("[data-check]").forEach(x=>r.checks[x.dataset.check]=x.checked);r.grade=document.querySelector('input[name="grade"]:checked')?.value||"";r.notes=$("recNotes").value;r.teacher=$("recTeacher").value;r.updated=new Date().toISOString();persist();renderStudentDetail();};}
+function fillReportSelect(){let s=$("reportStudent"),old=s.value;s.innerHTML='<option value="">Selecciona...</option>'+db.students.map(x=>`<option value="${x.id}">${esc(x.name)}</option>`).join("");if(db.students.some(x=>x.id===old))s.value=old;}
+function renderReports(){fillReportSelect();showReport();}
+function showReport(){let id=$("reportStudent").value,s=db.students.find(x=>x.id===id);if(!s){$("reportDetail").textContent="Selecciona un alumno/a.";return;}let ci=CURRICULUM.findIndex(c=>c.curso===s.course);let html=`<h3>${esc(s.name)} · ${esc(s.course)}</h3><table><tr><th>Trimestre</th><th>Indicadores</th><th>Valoración</th><th>Última actualización</th></tr>`;for(let t=0;t<3;t++){let r=record(s.id,ci,t),done=Object.values(r.checks).filter(Boolean).length;html+=`<tr><td>${t+1}</td><td>${done}/${Object.keys(ITEMS).length}</td><td>${esc(r.grade||"—")}</td><td>${r.updated?new Date(r.updated).toLocaleDateString("es-ES"):"—"}</td></tr>`;}html+="</table>";$("reportDetail").innerHTML=html;}
+$("addStudent").onclick=()=>{let name=prompt("Nombre del alumno/a:");if(!name?.trim())return;let s={id:crypto.randomUUID(),name:name.trim(),course:CURRICULUM[0].curso,teacher:"",code:""};db.students.push(s);selectedStudent=s.id;persist();renderStudents();};
+$("studentSearch").oninput=renderStudents;$("reportStudent").onchange=showReport;
+$("currCourse").innerHTML=CURRICULUM.map((c,i)=>`<option value="${i}">${c.curso}</option>`).join("");
+function renderCurriculum(){currCourse=+$("currCourse").value;currTrim=+$("currTrim").value;let c=CURRICULUM[currCourse],t=c.trimestres[currTrim];$("currDetail").innerHTML=`<h2>${c.curso} · Trimestre ${currTrim+1}</h2>${FIELDS.map(([k,l])=>`<div class="card" style="margin:8px 0"><h3>${l}</h3><p>${esc(t[k]||"")}</p></div>`).join("")}`;}
+$("currCourse").onchange=renderCurriculum;$("currTrim").onchange=renderCurriculum;
+$("printReport").onclick=()=>window.print();$("exportJson").onclick=()=>download("violin_cv_backup.json",JSON.stringify(db,null,2));
+function download(name,data){let a=document.createElement("a"),u=URL.createObjectURL(new Blob([data],{type:"application/json"}));a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),1000);}
+$("importJson").onclick=()=>$("importFile").click();$("importFile").onchange=async e=>{try{db=JSON.parse(await e.target.files[0].text());persist();renderStudents();alert("Copia importada.");}catch{alert("Archivo no válido.");}};
+
+// Biblioteca: metadatos en localStorage y archivos adjuntos en IndexedDB.
+db.library = db.library || [];
+const DB_NAME="ViolinCVFiles", DB_STORE="attachments";
+function openFileDB(){return new Promise((resolve,reject)=>{let req=indexedDB.open(DB_NAME,1);req.onupgradeneeded=()=>req.result.createObjectStore(DB_STORE,{keyPath:"id"});req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error);});}
+async function saveAttachment(file,id){let d=await openFileDB();return new Promise((resolve,reject)=>{let tx=d.transaction(DB_STORE,"readwrite");tx.objectStore(DB_STORE).put({id,name:file.name,type:file.type,blob:file,updated:new Date().toISOString()});tx.oncomplete=()=>resolve();tx.onerror=()=>reject(tx.error);});}
+async function getAttachment(id){let d=await openFileDB();return new Promise((resolve,reject)=>{let q=d.transaction(DB_STORE).objectStore(DB_STORE).get(id);q.onsuccess=()=>resolve(q.result);q.onerror=()=>reject(q.error);});}
+async function deleteAttachment(id){let d=await openFileDB();return new Promise((resolve,reject)=>{let tx=d.transaction(DB_STORE,"readwrite");tx.objectStore(DB_STORE).delete(id);tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error);});}
+function uid(){return (crypto.randomUUID?crypto.randomUUID():String(Date.now())+Math.random().toString(16).slice(2));}
+function renderLibrary(){
+ const q=($("libSearch")?.value||"").toLowerCase(),typ=$("libType")?.value||"";
+ const list=$("libraryList"); if(!list)return; list.innerHTML="";
+ const resources=(db.library||[]).filter(r=>(!typ||r.type===typ)&&[r.title,r.author,r.publisher,r.notes,r.type].join(" ").toLowerCase().includes(q));
+ if(!resources.length){list.innerHTML='<div class="muted">No hay recursos que coincidan. Añade un método, estudio, obra o material.</div>';return;}
+ resources.forEach(r=>{
+  let b=document.createElement("article");b.className="card";
+  let course=(r.course!==""&&r.course!==undefined)?CURRICULUM[+r.course]?.curso||"":"Sin curso asociado";
+  b.innerHTML=`<div class="row"><div><h3>${esc(r.title)}</h3><span class="pill">${esc(r.type||"Otro")}</span> <span class="muted">${esc(r.author||"")}</span></div><button class="btn small" data-edit="${r.id}">Abrir / editar</button></div><p class="muted">${esc(r.publisher||"")} · ${esc(course)} ${r.trim!==""&&r.trim!==undefined?"· Trimestre "+(Number(r.trim)+1):""}</p><p>${esc(r.notes||"")}</p><p class="muted">${r.fileName?"Adjunto: "+esc(r.fileName):"Sin archivo adjunto"}</p>`;
+  list.appendChild(b);
+ });
+ list.querySelectorAll("[data-edit]").forEach(b=>b.onclick=()=>editResource(b.dataset.edit));
+}
+function editResource(id){
+ const r=(db.library||[]).find(x=>x.id===id);
+ const isNew=!r;
+ const data=r||{id:uid(),title:"",author:"",type:"Método",publisher:"",course:"",trim:"",notes:"",fileName:"",attachmentId:""};
+ const root=$("libraryEditor");root.classList.remove("hidden");
+ root.innerHTML=`<h2>${isNew?"Nuevo recurso":"Editar recurso"}</h2>
+ <div class="field"><label>Título del recurso</label><input id="lrTitle" value="${esc(data.title)}"></div>
+ <div class="row"><div class="field"><label>Autor / compositor</label><input id="lrAuthor" value="${esc(data.author)}"></div><div class="field"><label>Tipo</label><select id="lrType">${["Método","Estudios","Obra","Escala / técnica","Audición","Otro"].map(x=>`<option ${x===data.type?"selected":""}>${x}</option>`).join("")}</select></div></div>
+ <div class="row"><div class="field"><label>Editorial / edición</label><input id="lrPublisher" value="${esc(data.publisher)}"></div><div class="field"><label>Curso</label><select id="lrCourse"><option value="">Sin asignar</option>${CURRICULUM.map((c,i)=>`<option value="${i}" ${String(i)===String(data.course)?"selected":""}>${c.curso}</option>`).join("")}</select></div><div class="field"><label>Trimestre</label><select id="lrTrim"><option value="">Sin asignar</option><option value="0" ${String(data.trim)==="0"?"selected":""}>1.º</option><option value="1" ${String(data.trim)==="1"?"selected":""}>2.º</option><option value="2" ${String(data.trim)==="2"?"selected":""}>3.º</option></select></div></div>
+ <div class="field"><label>Notas personales (números de estudio, tempo, digitación, observaciones)</label><textarea id="lrNotes">${esc(data.notes)}</textarea></div>
+ <div class="field"><label>Adjuntar PDF o archivo propio</label><input id="lrFile" type="file" accept=".pdf,.jpg,.jpeg,.png,.mp3,.m4a,.wav"><small class="muted">El archivo se almacena en este navegador. Adjunta únicamente materiales propios, de dominio público o cuyo uso tengas autorizado.</small></div>
+ <p class="muted">${data.fileName?"Archivo actual: "+esc(data.fileName):"No hay archivo adjunto."}</p>
+ <div class="actions"><button class="btn primary" id="saveResource">Guardar recurso</button><button class="btn" id="openAttachment" ${data.attachmentId?"":"disabled"}>Abrir adjunto</button><button class="btn" id="openScoreViewer" ${data.attachmentId?"":"disabled"}>Visor + anotaciones</button><button class="btn danger" id="deleteResource" ${isNew?"disabled":""}>Eliminar</button><button class="btn" id="closeEditor">Cerrar</button></div>`;
+ $("closeEditor").onclick=()=>root.classList.add("hidden");
+ $("saveResource").onclick=async()=>{
+  data.title=$("lrTitle").value.trim();if(!data.title){alert("Escribe un título.");return;}
+  data.author=$("lrAuthor").value.trim();data.type=$("lrType").value;data.publisher=$("lrPublisher").value.trim();
+  data.course=$("lrCourse").value;data.trim=$("lrTrim").value;data.notes=$("lrNotes").value;
+  const f=$("lrFile").files[0];if(f){data.attachmentId=data.attachmentId||uid();await saveAttachment(f,data.attachmentId);data.fileName=f.name;}
+  if(isNew)db.library.push(data);persist();renderLibrary();root.classList.add("hidden");
+ };
+ $("openAttachment").onclick=async()=>{if(!data.attachmentId)return;let a=await getAttachment(data.attachmentId);if(!a){alert("No se encuentra el archivo en este navegador.");return;}let u=URL.createObjectURL(a.blob);window.open(u,"_blank");setTimeout(()=>URL.revokeObjectURL(u),60000);};
+ 
+ $("openScoreViewer").onclick=async()=>{if(!data.attachmentId)return;await openScoreViewer(data);};
+
+ $("deleteResource").onclick=async()=>{if(confirm("¿Eliminar este recurso del catálogo?")){if(data.attachmentId)await deleteAttachment(data.attachmentId);db.library=db.library.filter(x=>x.id!==data.id);persist();renderLibrary();root.classList.add("hidden");}};
+}
+$("addResource").onclick=()=>editResource(null);
+$("libSearch").oninput=renderLibrary;$("libType").onchange=renderLibrary;
+$("exportLibrary").onclick=()=>download("biblioteca_violin_catalogo.json",JSON.stringify({library:db.library||[]},null,2));
+$("importLibrary").onclick=()=>$("libraryImportFile").click();
+$("libraryImportFile").onchange=async e=>{try{let j=JSON.parse(await e.target.files[0].text());if(!Array.isArray(j.library))throw Error();db.library=j.library;persist();renderLibrary();alert("Catálogo importado. Los adjuntos deben trasladarse por separado si no estaban en esta instalación.");}catch{alert("Archivo de catálogo no válido.");}e.target.value="";};
+
+// Visor PDF con anotaciones por página, compás/pasaje y tipo.
+let activeScoreResource=null, activeScoreUrl=null;
+function scoreAnnotations(resource){resource.annotations=resource.annotations||[];return resource.annotations;}
+async function openScoreViewer(resource){
+ if(!resource || !resource.attachmentId){alert("Este recurso no tiene un archivo adjunto.");return;}
+ let attachment=await getAttachment(resource.attachmentId);
+ if(!attachment){alert("No se encuentra el archivo adjunto en este navegador. Vuelve a adjuntarlo.");return;}
+ activeScoreResource=resource;
+ if(activeScoreUrl)URL.revokeObjectURL(activeScoreUrl);
+ activeScoreUrl=URL.createObjectURL(attachment.blob);
+ $("viewerTitle").textContent=resource.title;
+ $("viewerMeta").textContent=(resource.author||"")+(resource.fileName?" · "+resource.fileName:"");
+ $("scoreViewer").classList.remove("hidden");
+ $("viewerPage").value=1;$("annPage").value=1;
+ renderPdfPage();renderAnnotations();
+}
+function renderPdfPage(){
+ if(!activeScoreUrl)return;
+ let page=Math.max(1,parseInt($("viewerPage").value||"1",10));
+ $("viewerPage").value=page;
+ $("pdfFrameWrap").innerHTML="";
+ let frame=document.createElement("iframe");
+ frame.title="Partitura PDF";
+ frame.src=activeScoreUrl+"#page="+page+"&toolbar=1&navpanes=0";
+ frame.style="width:100%;height:100%;min-height:62vh;border:0;background:white";
+ $("pdfFrameWrap").appendChild(frame);
+}
+function renderAnnotations(){
+ let list=$("annotationList");list.innerHTML="";
+ let anns=scoreAnnotations(activeScoreResource);
+ if(!anns.length){list.innerHTML='<p class="muted">Todavía no hay anotaciones.</p>';return;}
+ anns.forEach((a,i)=>{
+  let card=document.createElement("article");card.className="card";
+  card.innerHTML=`<div class="row"><div><span class="pill">Pág. ${esc(a.page)}</span> <span class="pill">${esc(a.type)}</span></div><button class="btn small danger" data-del-ann="${i}">Eliminar</button></div><p><b>${esc(a.measure||"Pasaje sin especificar")}</b></p><p>${esc(a.text||"")}</p>`;
+  list.appendChild(card);
+ });
+ list.querySelectorAll("[data-del-ann]").forEach(b=>b.onclick=()=>{
+  if(confirm("¿Eliminar esta anotación?")){anns.splice(+b.dataset.delAnn,1);persist();renderAnnotations();}
+ });
+}
+$("viewerPage").onchange=renderPdfPage;
+$("annPage").onchange=()=>{$("viewerPage").value=$("annPage").value;renderPdfPage();};
+$("saveAnnotation").onclick=()=>{
+ if(!activeScoreResource)return;
+ let text=$("annText").value.trim();
+ if(!text){alert("Escribe una nota para guardar.");return;}
+ let page=Math.max(1,parseInt($("annPage").value||"1",10));
+ scoreAnnotations(activeScoreResource).push({page,measure:$("annMeasure").value.trim(),type:$("annType").value,text,createdAt:new Date().toISOString()});
+ $("annText").value="";$("annMeasure").value="";
+ persist();renderAnnotations();
+};
+$("closeViewer").onclick=()=>{
+ $("scoreViewer").classList.add("hidden");
+ if(activeScoreUrl){URL.revokeObjectURL(activeScoreUrl);activeScoreUrl=null;}
+ activeScoreResource=null;
+};
+
+// Semilla inicial: referencias bibliográficas sin reproducir partituras protegidas.
+if(!db.library.length){
+ db.library=[
+  {id:uid(),title:"60 estudios, op. 45 · Libro I",author:"Franz Wohlfahrt",type:"Estudios",publisher:"G. Schirmer · edición de referencia",course:"1",trim:"0",notes:"Referencia de secuenciación: n.º 1-30. Anotar aquí selección y tempos.",fileName:"",attachmentId:""},
+  {id:uid(),title:"60 estudios, op. 45 · Libro II",author:"Franz Wohlfahrt",type:"Estudios",publisher:"G. Schirmer · edición de referencia",course:"3",trim:"0",notes:"Referencia de secuenciación: n.º 31-60.",fileName:"",attachmentId:""},
+  {id:uid(),title:"36 estudios, op. 20",author:"Heinrich E. Kayser",type:"Estudios",publisher:"G. Schirmer · edición de referencia",course:"4",trim:"0",notes:"36 estudios en tres libros. Selección según nivel.",fileName:"",attachmentId:""},
+  {id:uid(),title:"Estudios, op. 36 · Parte I",author:"Jacques F. Mazas",type:"Estudios",publisher:"Edición completa de referencia",course:"4",trim:"0",notes:"Parte I: Études spéciales.",fileName:"",attachmentId:""},
+  {id:uid(),title:"42 estudios",author:"Rodolphe Kreutzer",type:"Estudios",publisher:"Edición de referencia del departamento",course:"5",trim:"0",notes:"Selección progresiva. Registrar número y objetivo técnico.",fileName:"",attachmentId:""},
+  {id:uid(),title:"24 ejercicios preparatorios, op. 37",author:"Jakob Dont",type:"Estudios",publisher:"Henle HN 1176",course:"7",trim:"0",notes:"No confundir con op. 35.",fileName:"",attachmentId:""},
+  {id:uid(),title:"Études et Caprices, op. 35",author:"Jakob Dont",type:"Estudios",publisher:"Henle HN 1175",course:"8",trim:"1",notes:"Colección distinta de op. 37.",fileName:"",attachmentId:""},
+  {id:uid(),title:"36 estudios, op. 3",author:"Federigo Fiorillo",type:"Estudios",publisher:"Edición de referencia",course:"8",trim:"0",notes:"Registrar selección y equivalencias técnicas.",fileName:"",attachmentId:""},
+  {id:uid(),title:"24 caprichos, op. 22",author:"Pierre Rode",type:"Estudios",publisher:"Edición de referencia",course:"9",trim:"0",notes:"Selección individualizada.",fileName:"",attachmentId:""}
+ ];
+ persist();
+}
+
+
+// Herramientas de práctica: metrónomo, afinador cromático y grabadora local.
+let metroTimer=null,metroAudio=null,metroBeat=0;
+function metroTick(){
+ const bpm=+$("bpm").value, meter=+$("meter").value, subdiv=+$("subdivision").value;
+ const ctx=metroAudio||new (window.AudioContext||window.webkitAudioContext)();metroAudio=ctx;
+ const osc=ctx.createOscillator(),gain=ctx.createGain(),now=ctx.currentTime;
+ const beat=metroBeat%meter, isMain=beat===0;
+ osc.frequency.value=isMain?1320:880;gain.gain.setValueAtTime(0.0001,now);gain.gain.exponentialRampToValueAtTime(isMain?0.22:0.13,now+0.004);gain.gain.exponentialRampToValueAtTime(0.0001,now+0.055);
+ osc.connect(gain);gain.connect(ctx.destination);osc.start(now);osc.stop(now+0.06);
+ $("beatDisplay").textContent=String(beat+1);$("beatText").textContent=`Pulso ${beat+1} de ${meter}`;
+ metroBeat++;
+}
+$("bpm").oninput=()=>{$("bpmLabel").textContent=$("bpm").value+" BPM";if(metroTimer){clearInterval(metroTimer);startMetroTimer();}};
+function startMetroTimer(){let bpm=+$("bpm").value, subdiv=+$("subdivision").value;metroTimer=setInterval(metroTick,60000/(bpm*subdiv));}
+$("metroStart").onclick=async()=>{if(metroTimer)return;try{metroAudio=metroAudio||new (window.AudioContext||window.webkitAudioContext)();await metroAudio.resume();metroBeat=0;metroTick();startMetroTimer();$("beatText").textContent="En marcha";}catch(e){$("beatText").textContent="No se pudo iniciar el audio en este navegador.";}}
+$("metroStop").onclick=()=>{if(metroTimer)clearInterval(metroTimer);metroTimer=null;$("beatDisplay").textContent="·";$("beatText").textContent="Detenido";};
+let tunerStream=null,tunerCtx=null,tunerSource=null,tunerAnalyser=null,tunerFrame=null;
+const NOTE_NAMES=["Do","Do♯","Re","Re♯","Mi","Fa","Fa♯","Sol","Sol♯","La","La♯","Si"];
+function detectPitch(buf,sr){
+ let rms=0;for(let i=0;i<buf.length;i++)rms+=buf[i]*buf[i];rms=Math.sqrt(rms/buf.length);if(rms<0.008)return null;
+ let best=-1,bestCorr=0;
+ const minLag=Math.floor(sr/1000),maxLag=Math.min(Math.floor(sr/65),buf.length-1);
+ for(let lag=minLag;lag<=maxLag;lag++){let corr=0;for(let i=0;i<buf.length-lag;i++)corr+=buf[i]*buf[i+lag];corr/=buf.length-lag;if(corr>bestCorr){bestCorr=corr;best=lag;}}
+ if(best<0||bestCorr<0.01)return null;
+ // Parabolic interpolation around the correlation maximum.
+ let refined=best;
+ if(best>minLag&&best<maxLag){let c0=0,c1=0,c2=0;for(let i=0;i<buf.length-best+1;i++){c0+=buf[i]*buf[i+best-1];c1+=buf[i]*buf[i+best];c2+=buf[i]*buf[i+best+1];}let denom=(c0-2*c1+c2);if(denom)refined=best+(0.5*(c0-c2)/denom);}
+ return sr/refined;
+}
+function tunerLoop(){
+ if(!tunerAnalyser)return;
+ let buf=new Float32Array(tunerAnalyser.fftSize);tunerAnalyser.getFloatTimeDomainData(buf);
+ let hz=detectPitch(buf,tunerCtx.sampleRate);
+ if(hz&&hz>60&&hz<1500){
+  let midi=Math.round(69+12*Math.log2(hz/440)),target=440*Math.pow(2,(midi-69)/12),cents=Math.round(1200*Math.log2(hz/target));
+  $("tunerNote").textContent=NOTE_NAMES[(midi%12+12)%12]+(Math.floor(midi/12)-1);
+  $("tunerHz").textContent=hz.toFixed(1)+" Hz";
+  $("tunerCents").textContent=(cents>0?"+":"")+cents+" cents";
+  $("tunerNeedle").style.left=(50+Math.max(-50,Math.min(50,cents))*0.9)+"%";
+  $("tunerNeedle").style.background=Math.abs(cents)<=5?"#24744a":"#b77a20";
+ }else{$("tunerNote").textContent="—";$("tunerHz").textContent="Escuchando…";$("tunerCents").textContent="—";}
+ tunerFrame=requestAnimationFrame(tunerLoop);
+}
+$("tunerStart").onclick=async()=>{
+ try{tunerStream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});
+ tunerCtx=new (window.AudioContext||window.webkitAudioContext)();await tunerCtx.resume();tunerSource=tunerCtx.createMediaStreamSource(tunerStream);tunerAnalyser=tunerCtx.createAnalyser();tunerAnalyser.fftSize=8192;tunerSource.connect(tunerAnalyser);tunerLoop();}
+ catch(e){$("tunerHz").textContent="No se pudo acceder al micrófono: "+e.message;}
+};
+$("tunerStop").onclick=()=>{if(tunerFrame)cancelAnimationFrame(tunerFrame);tunerFrame=null;tunerAnalyser=null;if(tunerStream)tunerStream.getTracks().forEach(t=>t.stop());tunerStream=null;if(tunerCtx)tunerCtx.close();tunerCtx=null;$("tunerNote").textContent="—";$("tunerHz").textContent="Micrófono apagado";$("tunerCents").textContent="—";$("tunerNeedle").style.left="50%";};
+let recorder=null,recordStream=null,recordChunks=[],recordBlob=null,recordUrl=null;
+$("recordStart").onclick=async()=>{
+ try{recordStream=await navigator.mediaDevices.getUserMedia({audio:true});recordChunks=[];recordBlob=null;
+ let options={};if(MediaRecorder.isTypeSupported("audio/webm;codecs=opus"))options.mimeType="audio/webm;codecs=opus";
+ recorder=new MediaRecorder(recordStream,options);recorder.ondataavailable=e=>{if(e.data.size)recordChunks.push(e.data);};
+ recorder.onstop=()=>{recordBlob=new Blob(recordChunks,{type:recorder.mimeType||"audio/webm"});if(recordUrl)URL.revokeObjectURL(recordUrl);recordUrl=URL.createObjectURL(recordBlob);$("recordAudio").src=recordUrl;$("recordAudio").classList.remove("hidden");$("recordPlay").disabled=false;$("recordDownload").disabled=false;$("recordStatus").textContent="Grabación lista · "+(recordBlob.size/1024).toFixed(0)+" KB";recordStream.getTracks().forEach(t=>t.stop());};
+ recorder.start();$("recordStart").disabled=true;$("recordStop").disabled=false;$("recordStatus").textContent="Grabando…";}
+ catch(e){$("recordStatus").textContent="No se pudo grabar: "+e.message;}
+};
+$("recordStop").onclick=()=>{if(recorder&&recorder.state!=="inactive")recorder.stop();$("recordStart").disabled=false;$("recordStop").disabled=true;};
+$("recordPlay").onclick=()=>{$("recordAudio").play();};
+$("recordDownload").onclick=()=>{if(!recordBlob)return;let a=document.createElement("a");a.href=recordUrl;a.download="practica_violin_"+new Date().toISOString().replace(/[:.]/g,"-")+".webm";a.click();};
+
+renderDashboard();renderStudents();renderCurriculum();fillReportSelect();
+</script><script>if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) { window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(err => console.error("No se pudo registrar el modo offline:", err))); }</script></body></html>
