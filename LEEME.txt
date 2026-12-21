@@ -1,23 +1,38 @@
-VIOLÍN CV · PRÁCTICA · VERSIÓN 6.1
+VIOLÍN CV 7.1 · MULTIDISPOSITIVO (corrección de JavaScript)
 
-Esta versión corrige la configuración PWA: enlaza manifest.webmanifest y registra sw.js cuando se sirve desde HTTPS o localhost.
+Objetivo:
+Una sola cuenta personal para utilizar Violín CV desde iPhone, iPad, Mac, Windows y Android.
 
-INSTALACIÓN:
-1. Sube index.html, manifest.webmanifest y sw.js a la raíz del alojamiento HTTPS.
-2. Abre la URL HTTPS en Safari (iPhone) o Chrome (Android).
-3. En iPhone: Compartir > Añadir a pantalla de inicio.
-4. En Android: menú de Chrome > Instalar aplicación o Añadir a pantalla de inicio.
+Incluye:
+- Configuración de Supabase desde la propia app.
+- Registro e inicio de sesión por correo y contraseña.
+- Tabla privada con Row Level Security: cada usuario solo puede acceder a su propio registro.
+- Bucket privado para archivos PDF y adjuntos.
+- Subida manual inicial desde un dispositivo o recuperación inicial desde la nube.
+- Sincronización automática tras guardar cambios en el dispositivo.
+- Sincronización de adjuntos asociados a la biblioteca.
 
-FUNCIONES:
-- Programación de 10 cursos y 30 trimestres.
-- Alumnado y seguimiento.
-- Biblioteca musical y visor PDF con anotaciones por página/compás.
-- Metrónomo.
-- Afinador cromático.
-- Grabadora local.
+PASOS DE INSTALACIÓN:
+1. Crea un proyecto en https://supabase.com/ y elige una región europea disponible.
+2. En Supabase, abre SQL Editor y ejecuta el contenido de supabase_setup.sql.
+3. En Project Settings > API, copia Project URL y la clave pública anon/publishable. Nunca uses service_role/secret key.
+4. Publica index.html, manifest.webmanifest y sw.js en un alojamiento HTTPS (por ejemplo GitHub Pages).
+5. Abre la app desde cada dispositivo y entra en «Mi cuenta y sincronización».
+6. Introduce URL y clave pública. Crea una cuenta desde la app y confirma el correo si Supabase lo solicita.
+7. En el primer dispositivo que contenga los datos actuales, pulsa «Subir este dispositivo a la nube».
+8. En los demás dispositivos, inicia sesión y pulsa «Recuperar datos de la nube».
+9. A partir de ahí, los cambios guardados se enviarán automáticamente a la nube desde cada dispositivo.
 
-MICRÓFONO:
-Afinador y grabadora requieren HTTPS y permiso de micrófono. La grabación se procesa en el navegador y no se envía a servidores.
+IMPORTANTE SOBRE CONFLICTOS:
+Esta versión usa un documento JSON único por cuenta y sincronización automática con estrategia de último guardado. No está diseñada para editar simultáneamente el mismo registro desde dos dispositivos sin riesgo de que el último guardado sobrescriba cambios previos. Si trabajas en varios dispositivos, deja que termine la sincronización antes de cambiar de dispositivo. Para uso crítico, conserva exportaciones periódicas.
 
-DATOS:
-Los registros y adjuntos se guardan en el navegador del dispositivo. Exporta copias y conserva los PDF originales. No hay sincronización automática entre dispositivos.
+ADJUNTOS:
+Los adjuntos existentes en IndexedDB de tu versión local se suben al bucket privado al sincronizar. Al restaurar, se descargan los adjuntos referenciados en el catálogo. Verifica los PDF importantes tras la primera migración.
+
+PRIVACIDAD:
+- La clave pública anon/publishable puede estar en el navegador; nunca expongas service_role.
+- Activa confirmación de correo y contraseña robusta.
+- Elige región europea disponible y revisa las condiciones de tratamiento de datos.
+- No introduzcas datos identificativos de menores hasta que el centro/asesoría de protección de datos valide la base jurídica, contrato, información a familias y medidas RGPD.
+- La sincronización no equivale a una copia de seguridad independiente. Exporta copias periódicas.
+- Antes de usar en producción, prueba alta, login, subida, recuperación, logout y acceso desde otro dispositivo.
